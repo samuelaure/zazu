@@ -1,13 +1,20 @@
 {
   "name": "@zazu/bot",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "scripts": {
-    "dev": "ts-node src/index.ts",
+    "predev": "pnpm --filter @zazu/db exec prisma migrate deploy && pnpm --filter @zazu/db exec prisma generate",
+    "dev": "dotenv -e ../../.env.development -- ts-node src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "test": "vitest",
+    "test:ci": "vitest --run --coverage"
   },
   "dependencies": {
+    "@samuelaure/nau-auth": "^0.1.0",
+    "@samuelaure/nau-llm-client": "^0.1.0",
+    "@samuelaure/nau-storage": "^0.2.0",
+    "@samuelaure/nau-types": "^0.1.0",
     "@types/express": "^5.0.6",
     "@zazu/db": "*",
     "@zazu/feature-conversational": "*",
@@ -29,7 +36,10 @@
     "@types/fs-extra": "^11.0.4",
     "@types/node": "^25.5.0",
     "@types/node-cron": "^3.0.11",
+    "@vitest/coverage-v8": "^2.1.9",
+    "dotenv-cli": "^7.4.4",
     "ts-node": "^10.9.1",
-    "typescript": "^5.0.0"
+    "typescript": "^5.8.3",
+    "vitest": "^2.1.9"
   }
 }

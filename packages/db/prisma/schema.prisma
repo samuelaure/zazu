@@ -1,10 +1,10 @@
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 generator client {
   provider      = "prisma-client-js"
+  output        = "../node_modules/.prisma/client"
   binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
 }
 
@@ -16,6 +16,7 @@ enum OnboardingState {
 enum Role {
   USER
   ASSISTANT
+  ADMIN
 }
 
 model User {
@@ -29,9 +30,11 @@ model User {
   nauUserId        String?         // 9naŭ User.id once linked
   messages         Message[]
   features         UserFeature[]
+  voicenotes       Voicenote[]
   deliveryWindow   DeliveryWindow?
-  notifications    NotificationQueue[]
-  createdAt        DateTime        @default(now())
+  notifications              NotificationQueue[]
+  forwardNotificationsToAdmin Boolean           @default(false)
+  createdAt                  DateTime           @default(now())
 }
 
 model Message {
@@ -68,6 +71,26 @@ model DeliveryWindow {
   startHour Int      @default(9)  // 0-23
   endHour   Int      @default(18) // 0-23
   timeZone  String   @default("UTC")
+}
+
+model Voicenote {
+  id                 String   @id @default(uuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id])
+  audioStorageUrl    String
+  rawTranscription   String
+  cleanTranscription String
+  summary            String
+  createdAt          DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Broadcast {
+  id        String   @id @default(uuid())
+  message   String
+  sentCount Int      @default(0)
+  createdAt DateTime @default(now())
 }
 
 model NotificationQueue {
